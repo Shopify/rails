@@ -270,7 +270,10 @@ GEM
       google-cloud-core (~> 1.6)
       googleauth (>= 0.16.2, < 2.a)
       mini_mime (~> 1.0)
-    google-protobuf (3.25.1)
+    google-protobuf (3.25.6)
+    google-protobuf (3.25.6-arm64-darwin)
+    google-protobuf (3.25.6-x86_64-darwin)
+    google-protobuf (3.25.6-x86_64-linux)
     googleauth (1.9.1)
       faraday (>= 1.0, < 3.a)
       google-cloud-env (~> 2.1)
@@ -305,7 +308,7 @@ GEM
     kramdown-parser-gfm (1.1.0)
       kramdown (~> 2.0)
     language_server-protocol (3.17.0.3)
-    libxml-ruby (5.0.0)
+    libxml-ruby (5.0.3)
     listen (3.8.0)
       rb-fsevent (~> 0.10, >= 0.10.3)
       rb-inotify (~> 0.9, >= 0.9.10)
@@ -362,6 +365,8 @@ GEM
     nio4r (2.7.0)
     nokogiri (1.16.0)
       mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
+    nokogiri (1.16.0-arm64-darwin)
       racc (~> 1.4)
     nokogiri (1.16.0-x86_64-darwin)
       racc (~> 1.4)
@@ -485,6 +490,8 @@ GEM
     sass-embedded (1.69.6)
       google-protobuf (~> 3.25)
       rake (>= 13.0.0)
+    sass-embedded (1.69.6-arm64-darwin)
+      google-protobuf (~> 3.25)
     sass-embedded (1.69.6-x86_64-darwin)
       google-protobuf (~> 3.25)
     sass-embedded (1.69.6-x86_64-linux-gnu)
@@ -527,6 +534,7 @@ GEM
       sprockets (>= 3.0.0)
     sqlite3 (1.7.0)
       mini_portile2 (~> 2.8.0)
+    sqlite3 (1.7.0-arm64-darwin)
     sqlite3 (1.7.0-x86_64-darwin)
     sqlite3 (1.7.0-x86_64-linux)
     stackprof (0.2.25)
@@ -538,6 +546,8 @@ GEM
     syntax_tree (6.1.1)
       prettier_print (>= 1.2.0)
     tailwindcss-rails (2.1.0)
+      railties (>= 6.0.0)
+    tailwindcss-rails (2.1.0-arm64-darwin)
       railties (>= 6.0.0)
     tailwindcss-rails (2.1.0-x86_64-darwin)
       railties (>= 6.0.0)
@@ -582,6 +592,7 @@ GEM
     zeitwerk (2.6.12)
 
 PLATFORMS
+  arm64-darwin
   ruby
   x86_64-darwin
   x86_64-linux
