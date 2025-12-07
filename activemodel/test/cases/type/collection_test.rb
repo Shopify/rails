@@ -15,8 +15,10 @@ module ActiveModel
         @my_collection = [1, 2, 3]
       end
 
-      test "#valid_value? returns false if value is not an array" do
-        assert_not @collection.valid_value?("Nikita")
+      test "#initialize does not pass the :serializer option to the element type" do
+        collection = Collection.new(element_type: :integer, serializer: ActiveSupport::JSON)
+
+        assert_equal "[1,2]", collection.serialize(["1", "2"])
       end
 
       test "#valid_value? returns false if value is not an array of valid type_objects" do
@@ -39,7 +41,25 @@ module ActiveModel
           end
         end
 
-        assert_equal "'{:name=>\"Nikita\"}' is not a valid collection of element_type", err.message
+        assert_equal "'#{{ name: "Nikita" }}' is not a valid collection of element_type", err.message
+      end
+
+      test "#valid_value? wraps value in an array if value is not an array" do
+        @element_type.expect(:valid_value?, true, ["Nikita"])
+
+        assert @collection.valid_value?("Nikita")
+      end
+
+      test "#valid_value? returns false if value is not an array and is not a valid element" do
+        @element_type.expect(:valid_value?, false, ["Nikita"])
+
+        assert_not @collection.valid_value?("Nikita")
+      end
+
+      test "#valid_value? wraps a Hash in an array" do
+        @element_type.expect(:valid_value?, true, [{ "a" => 1 }])
+
+        assert @collection.valid_value?({ "a" => 1 })
       end
 
       test "#valid_value? delegates valid_value? check to the element type" do
@@ -99,6 +119,88 @@ module ActiveModel
         @collection.stub(:deserialize, @my_collection, [my_collection_raw]) do
           assert @collection.changed_in_place?(my_collection_raw, new_collection)
         end
+      end
+
+      test "#valid_value? returns true if value is nil" do
+        assert @collection.valid_value?(nil)
+      end
+
+      test "#serialize serializes nil as an empty collection" do
+        @serializer.expect(:encode, "[]", [[]])
+
+        assert_equal "[]", @collection.serialize(nil)
+      end
+
+      test "#serialize wraps value in an array if value is not an array" do
+        @element_type.expect(:serialize, "serialized 1", [1])
+        @serializer.expect(:encode, "serialized collection", [["serialized 1"]])
+
+        assert_equal "serialized collection", @collection.serialize(1)
+      end
+
+      test "#serializable? returns true if value is nil" do
+        assert @collection.serializable?(nil)
+      end
+
+      test "#serializable? wraps value in an array if value is not an array" do
+        @element_type.expect(:serializable?, true, [1])
+
+        assert @collection.serializable?(1)
+      end
+
+      test "#deserialize returns an empty array if value is nil" do
+        assert_equal [], @collection.deserialize(nil)
+      end
+
+      test "#deserialize returns an empty array if the decoded value is nil" do
+        @serializer.expect(:decode, nil, ["null"])
+
+        assert_equal [], @collection.deserialize("null")
+      end
+
+      test "#deserialize wraps the decoded value in an array if it is not an array" do
+        @serializer.expect(:decode, 1, ["1"])
+        @element_type.expect(:deserialize, 1, [1])
+
+        assert_equal [1], @collection.deserialize("1")
+      end
+
+      test "#changed_in_place? returns false if the raw value is nil and the collection is empty" do
+        assert_not @collection.changed_in_place?(nil, [])
+      end
+
+      test "#force_equality? returns true if value is an array" do
+        assert @collection.force_equality?([1, 2, 3])
+      end
+
+      test "#force_equality? returns false if value is not an array" do
+        assert_not @collection.force_equality?(1)
+      end
+
+      test "#cast wraps a Hash in an array" do
+        @element_type.expect(:cast, { "a" => 1 }, [{ "a" => 1 }])
+
+        assert_equal [{ "a" => 1 }], @collection.cast({ "a" => 1 })
+      end
+
+      test "#serialize wraps a Hash in an array" do
+        @element_type.expect(:serialize, "serialized hash", [{ "a" => 1 }])
+        @serializer.expect(:encode, "serialized collection", [["serialized hash"]])
+
+        assert_equal "serialized collection", @collection.serialize({ "a" => 1 })
+      end
+
+      test "#serializable? wraps a Hash in an array" do
+        @element_type.expect(:serializable?, true, [{ "a" => 1 }])
+
+        assert @collection.serializable?({ "a" => 1 })
+      end
+
+      test "#deserialize wraps a decoded Hash in an array" do
+        @serializer.expect(:decode, { "a" => 1 }, ['{"a":1}'])
+        @element_type.expect(:deserialize, { "a" => 1 }, [{ "a" => 1 }])
+
+        assert_equal [{ "a" => 1 }], @collection.deserialize('{"a":1}')
       end
 
       test "#cast returns an empty array if value is nil" do
