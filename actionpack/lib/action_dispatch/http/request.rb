@@ -28,7 +28,9 @@ module ActionDispatch
     include ActionDispatch::ContentSecurityPolicy::Request
     include Rack::Request::Env
 
-    LOCALHOST = Regexp.union([/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/, /^::1$/, /^0:0:0:0:0:0:0:1(%.*)?$/]).freeze
+    # A server bound to an IPv6 socket reports local IPv4 connections as
+    # ::ffff:127.0.0.1; recognize that shape of loopback too.
+    LOCALHOST = Regexp.union([/^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/, /^::1$/, /^0:0:0:0:0:0:0:1(%.*)?$/, /^::ffff:127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/]).freeze
 
     # Environment keys displayed on exception pages.
     ENV_METHODS = %w[ AUTH_TYPE GATEWAY_INTERFACE
@@ -188,12 +190,11 @@ module ActionDispatch
       # The param encoding checks make this run several times per request, so
       # the derived name is cached per param. Caching the string rather than
       # the constant keeps it reload-safe: constantize resolves afresh every
-      # time. Only names that resolved are cached, so the cache is bounded by
-      # the controllers that exist.
+      # time.
       const_names = ActiveSupport::Ractors.store_if_absent(:action_dispatch_controller_const_names) { Concurrent::Map.new }
       unless const_name = const_names[name]
         const_name = "#{name.underscore.camelize}Controller".freeze
-        cache_const_name = true
+        const_names[-name] = const_name
       end
 
       begin
@@ -206,7 +207,6 @@ module ActionDispatch
         end
       end
 
-      const_names[-name] = const_name if cache_const_name
       controller_class
     end
 
