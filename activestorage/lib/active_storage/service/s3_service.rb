@@ -88,7 +88,7 @@ module ActiveStorage
       instrument :url, key: key do |payload|
         generated_url = object_for(key).presigned_url :put, expires_in: expires_in.to_i,
           content_type: content_type, content_length: content_length, **s3_sdk_upload_params(checksum),
-          metadata: custom_metadata, whitelist_headers: ["content-length"], **upload_options
+          metadata: custom_metadata, **upload_options
 
         payload[:url] = generated_url
 
