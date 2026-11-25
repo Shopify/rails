@@ -1671,7 +1671,6 @@ module ActiveRecord
 
     def create_with!(value) # :nodoc:
       if value
-        value = sanitize_forbidden_attributes(value)
         self.create_with_value = create_with_value.merge(value)
       else
         self.create_with_value = FROZEN_EMPTY_HASH
@@ -1985,8 +1984,6 @@ module ActiveRecord
       end
 
       def build_where_clause(opts, rest = FROZEN_EMPTY_ARRAY) # :nodoc:
-        opts = sanitize_forbidden_attributes(opts)
-
         if opts.is_a?(Array)
           opts, *rest = opts
         end

@@ -301,16 +301,7 @@ module ActiveRecord
         end
 
         def escape_sql_comment(content)
-          # Sanitize a string to appear within an SQL comment
-          # For compatibility, this also surrounding "/*+", "/*", and "*/"
-          # characters, possibly with single surrounding space.
-          # Then follows that by replacing any internal "*/" or "/ *" with
-          # "* /" or "/ *"
-          comment = content.to_s.dup
-          comment.gsub!(%r{\A\s*/\*\+?\s?|\s?\*/\s*\Z}, "")
-          comment.gsub!("*/", "* /")
-          comment.gsub!("/*", "/ *")
-          comment
+          content.to_s.gsub(%r{ (/ (?: | \g<1>) \*) \+? \s* | \s* (\* (?: | \g<2>) /) }x, "")
         end
 
         def tag_content(extra_context, formatter)

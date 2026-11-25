@@ -488,7 +488,14 @@ module ActiveRecord
           assign_to_or_mark_for_destruction(existing_record, attributes, options[:allow_destroy]) unless call_reject_if(association_name, attributes)
 
         elsif attributes["id"].present?
-          raise_nested_attributes_record_not_found!(association_name, attributes["id"])
+          # An id for a record other than the current one re-associates that record,
+          # the way a collection accepts ids of existing children.
+          klass = association(association_name).klass
+          record = klass.find_by(klass.primary_key => attributes["id"]) ||
+            raise_nested_attributes_record_not_found!(association_name, attributes["id"])
+
+          public_send("#{association_name}=", record)
+          assign_to_or_mark_for_destruction(record, attributes, options[:allow_destroy]) unless call_reject_if(association_name, attributes)
 
         elsif !reject_new_record?(association_name, attributes)
           assignable_attributes = attributes.except(*UNASSIGNABLE_KEYS)
@@ -641,7 +648,7 @@ module ActiveRecord
       # has_destroy_flag? or if a `:reject_if` proc exists for this
       # association and evaluates to `true`.
       def reject_new_record?(association_name, attributes)
-        will_be_destroyed?(association_name, attributes) || call_reject_if(association_name, attributes)
+        has_destroy_flag?(attributes) || call_reject_if(association_name, attributes)
       end
 
       # Determines if a record with the particular `attributes` should be
@@ -650,7 +657,7 @@ module ActiveRecord
       #
       # Returns false if there is a `destroy_flag` on the attributes.
       def call_reject_if(association_name, attributes)
-        return false if will_be_destroyed?(association_name, attributes)
+        return false if has_destroy_flag?(attributes)
 
         case callback = nested_attributes_options[association_name][:reject_if]
         when Symbol
@@ -658,15 +665,6 @@ module ActiveRecord
         when Proc
           callback.call(attributes)
         end
-      end
-
-      # Only take into account the destroy flag if `:allow_destroy` is true
-      def will_be_destroyed?(association_name, attributes)
-        allow_destroy?(association_name) && has_destroy_flag?(attributes)
-      end
-
-      def allow_destroy?(association_name)
-        nested_attributes_options[association_name][:allow_destroy]
       end
 
       def raise_nested_attributes_record_not_found!(association_name, record_id)
