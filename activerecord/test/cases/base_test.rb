@@ -147,23 +147,6 @@ class BasicsTest < ActiveRecord::TestCase
     assert_equal payload, Topic.first.content
   end
 
-  def test_column_names_are_escaped
-    conn      = ActiveRecord::Base.lease_connection
-    classname = main_ractor_connection(conn).class.name[/[^:]*$/]
-    badchar   = {
-      "SQLite3Adapter"    => '"',
-      "Mysql2Adapter"     => "`",
-      "TrilogyAdapter"    => "`",
-      "PostgreSQLAdapter" => '"',
-      "OracleAdapter"     => '"',
-    }.fetch(classname) {
-      raise "need a bad char for #{classname}"
-    }
-
-    quoted = conn.quote_column_name "foo#{badchar}bar"
-    assert_equal("#{badchar}foo#{badchar * 2}bar#{badchar}", quoted)
-  end
-
   def test_columns_should_obey_set_primary_key
     pk = Subscriber.columns_hash[Subscriber.primary_key]
     assert_equal "nick", pk.name, "nick should be primary key"

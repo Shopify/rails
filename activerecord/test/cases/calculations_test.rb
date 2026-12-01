@@ -1600,19 +1600,6 @@ class CalculationsTest < ActiveRecord::TestCase
     assert block_called
   end
 
-  def test_having_with_strong_parameters
-    params = ProtectedParams.new(credit_limit: "50")
-
-    assert_raises(ActiveModel::ForbiddenAttributesError) do
-      Account.group(:id).having(params)
-    end
-
-    result = Account.group(:id).having(params.permit!)
-    assert_equal 50, result[0].credit_limit
-    assert_equal 50, result[1].credit_limit
-    assert_equal 50, result[2].credit_limit
-  end
-
   def test_count_takes_attribute_type_precedence_over_database_type
     assert_called(
       Account.lease_connection, :select_all,

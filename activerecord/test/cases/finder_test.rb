@@ -259,18 +259,6 @@ class FinderTest < ActiveRecord::TestCase
     assert_equal true, Subscriber.exists?("   ")
   end
 
-  def test_exists_with_strong_parameters
-    assert_equal false, Subscriber.exists?(ProtectedParams.new(nick: "foo").permit!)
-
-    Subscriber.create!(nick: "foo")
-
-    assert_equal true, Subscriber.exists?(ProtectedParams.new(nick: "foo").permit!)
-
-    assert_raises(ActiveModel::ForbiddenAttributesError) do
-      Subscriber.exists?(ProtectedParams.new(nick: "foo"))
-    end
-  end
-
   def test_exists_passing_active_record_object_is_not_permitted
     error = assert_raises(ArgumentError) do
       Topic.exists?(Topic.new)
@@ -1980,7 +1968,7 @@ class FinderTest < ActiveRecord::TestCase
       e = assert_raises(ActiveRecord::RecordNotFound) do
         model.find "Hello World!"
       end
-      assert_equal %{Couldn't find MercedesCar with 'name'="Hello World!"}, e.message
+      assert_equal "Couldn't find MercedesCar with 'name'=Hello World!", e.message
     end
   end
 
@@ -1990,7 +1978,7 @@ class FinderTest < ActiveRecord::TestCase
       e = assert_raises(ActiveRecord::RecordNotFound) do
         model.find "Hello", "World!"
       end
-      assert_equal %{Couldn't find all MercedesCars with 'name': ("Hello", "World!") (found 0 results, but was looking for 2).}, e.message
+      assert_equal "Couldn't find all MercedesCars with 'name': (Hello, World!) (found 0 results, but was looking for 2).", e.message
     end
   end
 

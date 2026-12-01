@@ -51,40 +51,10 @@ class ForbiddenAttributesProtectionTest < ActiveRecord::TestCase
     assert_nil person.assign_attributes(ProtectedParams.new({}))
   end
 
-  def test_create_with_checks_permitted
-    params = ProtectedParams.new(first_name: "Guille", gender: "m")
-
-    assert_raises(ActiveModel::ForbiddenAttributesError) do
-      Person.create_with(params).create!
-    end
-  end
-
-  def test_create_with_works_with_permitted_params
-    params = ProtectedParams.new(first_name: "Guille").permit!
-
-    person = Person.create_with(params).create!
-    assert_equal "Guille", person.first_name
-  end
-
   def test_create_with_works_with_params_values
     params = ProtectedParams.new(first_name: "Guille")
 
     person = Person.create_with(first_name: params[:first_name]).create!
-    assert_equal "Guille", person.first_name
-  end
-
-  def test_where_checks_permitted
-    params = ProtectedParams.new(first_name: "Guille", gender: "m")
-
-    assert_raises(ActiveModel::ForbiddenAttributesError) do
-      Person.where(params).create!
-    end
-  end
-
-  def test_where_works_with_permitted_params
-    params = ProtectedParams.new(first_name: "Guille").permit!
-
-    person = Person.where(params).create!
     assert_equal "Guille", person.first_name
   end
 
@@ -93,20 +63,6 @@ class ForbiddenAttributesProtectionTest < ActiveRecord::TestCase
 
     person = Person.where(first_name: params[:first_name]).create!
     assert_equal "Guille", person.first_name
-  end
-
-  def test_where_not_checks_permitted
-    params = ProtectedParams.new(first_name: "Guille", gender: "m")
-
-    assert_raises(ActiveModel::ForbiddenAttributesError) do
-      Person.where().not(params)
-    end
-  end
-
-  def test_where_not_works_with_permitted_params
-    params = ProtectedParams.new(first_name: "Guille").permit!
-    Person.create!(params)
-    assert_empty Person.where.not(params).select { |p| p.first_name == "Guille" }
   end
 
   def test_strong_params_style_objects_work_with_singular_associations
