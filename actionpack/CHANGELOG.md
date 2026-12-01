@@ -10,13 +10,6 @@
 
     *Jean Boussier*
 
-*   Prevent `ActionController::Live` streams from blocking when a full buffer is
-    closed or aborted.
-
-    [GHSA-rwvh-fw6r-pwvp]
-
-    *Jeremy Daer*
-
 *   Set and extend the `Vary` header for rendered responses according to the
     request headers used in format negotiation.
 
@@ -37,17 +30,6 @@
     [GHSA-r9jg-fmfx-2gv6]
 
     *Jeremy Daer*
-
-*   Skip writing a `CacheStore` session that another request deleted while this
-    one ran.
-
-    A request that loaded a session from `ActionDispatch::Session::CacheStore`
-    wrote it back when it finished, even after a concurrent `reset_session` or a
-    server-side delete had removed it, so the old session ID worked again.
-
-    [GHSA-2586-8ghr-69fj]
-
-    *Mike Dalessio*
 
 *   Don't write upgraded cookies to a response that skips the session.
 
@@ -75,20 +57,6 @@
     [GHSA-2gff-2mmg-m73p]
 
     *Gannon McGibbon*, *Mike Dalessio*
-
-*   `ActionController::Parameters#each_key` returns `self` when given a block.
-
-    It returned the internal `ActiveSupport::HashWithIndifferentAccess`, which
-    does not respond to `permitted?`, so passing that return value to mass
-    assignment skipped the Strong Parameters check. `each`, `each_pair` and
-    `each_value` already return `self`.
-
-    Document that `ActionController::Parameters#as_json` returns every
-    parameter, permitted or not, in a hash that mass assignment does not check.
-
-    [GHSA-wm3x-v3qw-4jh3]
-
-    *Mike Dalessio*
 
 *   Compute `action_methods` without converting every public instance method to a String.
 

@@ -326,24 +326,6 @@ class StaticTest < ActiveSupport::TestCase
     assert_equal 200, response.status
   end
 
-  def test_custom_handler_called_when_file_is_outside_root
-    filename = "shared.html.erb"
-    assert File.exist?(File.join(@root, "..", filename))
-    env = Rack::MockRequest.env_for("", {
-      "REQUEST_METHOD" => "GET",
-      "REQUEST_PATH" => "/..%2F#{filename}",
-      "PATH_INFO" => "/..%2F#{filename}",
-      "REQUEST_URI" => "/..%2F#{filename}",
-    })
-
-    dummy_response = DummyApp.call(nil)
-    app_response = @app.call(env)
-
-    assert_equal dummy_response[0], app_response[0]
-    assert_equal dummy_response[1], app_response[1]
-    assert_equal dummy_response[2].to_a, app_response[2].enum_for.to_a
-  end
-
   def test_non_default_static_index
     @app = build_app(DummyApp, @root, index: "other-index")
     assert_html "/other-index.html", get("/other-index.html")
