@@ -5,17 +5,6 @@
 
     *Jeremy Daer*
 
-*   Derive `ActiveStorage::Filename#base` and `#extension` from the sanitized
-    filename.
-
-    This prevents null bytes and invalid byte sequences in stored filename
-    metadata from raising when a blob is opened or represented. Existing blob
-    records are handled without a data migration.
-
-    [GHSA-p2pm-g2h6-7j5j]
-
-    *Jeremy Daer*
-
 *   Ship an ImageMagick security policy and apply it to every ImageMagick
     process MiniMagick spawns.
 
@@ -433,17 +422,6 @@
     `DiskController` now explicitly rescues `InvalidKeyError` with appropriate HTTP status codes.
 
     *Mike Dalessio*
-
-*   Prevent glob injection in `DiskService#delete_prefixed`.
-
-    Escape glob metacharacters in the resolved path before passing to `Dir.glob`.
-
-    Note that this change breaks any existing code that is relying on `delete_prefixed` to expand
-    glob metacharacters. This change presumes that is unintended behavior (as other storage services
-    do not respect these metacharacters).
-
-    *Mike Dalessio*
-
 
 *   Restore ADC when signing URLs with IAM for GCS
 
