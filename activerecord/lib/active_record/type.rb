@@ -4,6 +4,7 @@ require "active_model/type"
 
 require "active_record/type/internal/timezone"
 
+require "active_record/type/collection"
 require "active_record/type/date"
 require "active_record/type/date_time"
 require "active_record/type/decimal_without_scale"
@@ -69,6 +70,7 @@ module ActiveRecord
     register(:big_integer, Type::BigInteger, override: false)
     register(:binary, Type::Binary, override: false)
     register(:boolean, Type::Boolean, override: false)
+    register(:collection, Type::Collection, override: false)
     register(:date, Type::Date, override: false)
     register(:datetime, Type::DateTime, override: false)
     register(:decimal, Type::Decimal, override: false)
